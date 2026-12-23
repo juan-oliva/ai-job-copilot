@@ -1,0 +1,35 @@
+{
+  "name": "ai-job-copilot",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "build:shared": "npm run build -w @copilot/shared",
+    "dev": "npm run build:shared && npm run build -w @copilot/api && concurrently -k -n shared,tsc,api,web \"npm run dev -w @copilot/shared\" \"npm run dev:build -w @copilot/api\" \"npm run dev -w @copilot/api\" \"npm run dev -w @copilot/web\"",
+    "format": "prettier --write .",
+    "lint": "eslint . && prettier --check .",
+    "typecheck": "npm run typecheck --workspaces",
+    "test:unit": "node --experimental-vm-modules --disable-warning=ExperimentalWarning node_modules/jest/bin/jest.js",
+    "verify": "npm run build:shared && concurrently -g -n lint,types,unit \"npm run lint\" \"npm run typecheck\" \"npm run test:unit\""
+  },
+  "devDependencies": {
+    "@eslint/js": "^10",
+    "@types/jest": "^30",
+    "@types/node": "^22",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "jest": "^30.5.2",
+    "prettier": "^3.10.3",
+    "ts-jest": "^29.4.15",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0"
+  }
+}
