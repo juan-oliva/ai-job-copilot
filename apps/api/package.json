@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "db": "node --env-file-if-exists=../../.env dist/db/cli.js",
+    "db:generate": "drizzle-kit generate",
     "dev": "node --env-file-if-exists=../../.env --watch --watch-preserve-output --enable-source-maps dist/main.js",
     "dev:build": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
     "start": "node --enable-source-maps dist/main.js",
@@ -15,6 +17,7 @@
     "@nestjs/common": "^12",
     "@nestjs/core": "^12",
     "@nestjs/platform-express": "^12",
+    "drizzle-orm": "^0.45.4",
     "ioredis": "^6.2.0",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
@@ -22,7 +25,11 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@nestjs/testing": "^12.7.6",
     "@types/express": "^5",
-    "@types/pg": "^8.23.1"
+    "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
+    "drizzle-kit": "^0.31.11",
+    "supertest": "^7.3.2"
   }
 }

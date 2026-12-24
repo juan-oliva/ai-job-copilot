@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
+import { configureApp } from './configure-app.js';
 import { parseEnv, type Env } from './env.js';
 
 function readEnvOrExit(): Env {
@@ -14,6 +15,5 @@ function readEnvOrExit(): Env {
 
 const env = readEnvOrExit();
 const app = await NestFactory.create(AppModule);
-app.setGlobalPrefix('api');
-app.enableShutdownHooks();
+configureApp(app);
 await app.listen(env.PORT);
