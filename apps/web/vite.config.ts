@@ -7,6 +7,6 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     // Same as production, where Vercel proxies /api, so the browser sees one origin.
-    proxy: { '/api': 'http://localhost:3000' },
+    proxy: { '/api': process.env.API_URL ?? 'http://localhost:3000' },
   },
 });

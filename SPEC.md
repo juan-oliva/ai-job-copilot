@@ -194,6 +194,7 @@ All routes start with `/api`. The session is an `HttpOnly`, `Secure`, `SameSite=
 - 415 `UNSUPPORTED_FILE`: not really a PDF or DOCX.
 - 422 `CV_NO_TEXT`, `CV_ENCRYPTED`: scanned or password-protected file.
 - 429 `RATE_LIMITED`: includes `Retry-After`.
+- 500 `INTERNAL_ERROR`: unexpected error; the details go only to the log.
 - 502 `EMBEDDINGS_FAILED`, `LLM_FAILED`: provider error; the user can retry.
 - 503 `LLM_BUDGET_REACHED`: spending limit reached; browsing, ranking and the sample still work.
 
@@ -234,8 +235,8 @@ All routes start with `/api`. The session is an `HttpOnly`, `Secure`, `SameSite=
 9. **MCP server, then polish:** the web app is complete without them, so they come last.
 
 **Commits and pushes**
-- Commit locally after each step and at the end of each phase.
-- Never push without your explicit approval. Phases that need code on GitHub include a step to ask for it.
+- Never commit without your explicit approval. Work stays uncommitted until you have reviewed it.
+- Never push without your explicit approval, which is separate from approval to commit. Phases that need code on GitHub include a step to ask for it.
 - Criteria marked *(after push)* can only pass once you approve. Until then, the phase stays open.
 
 ## Build phases

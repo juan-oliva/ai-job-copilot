@@ -1,0 +1,59 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+`SPEC.md` is the source of truth for scope, architecture, API and error codes, and for each phase's tasks and acceptance criteria. Read the relevant phase before working on it. This file covers how to work; where the two differ on that, this file wins.
+
+## Working agreement
+
+**Starting a phase:** post a short plan (what will be built, which files change, any open choices) and wait for approval before writing code.
+
+**Choices the spec doesn't cover:** always ask first, even for small ones such as a new library, column or error code. Group the questions, ideally in the plan.
+
+**Allowed without asking:**
+
+- Installing npm packages that the spec or an approved plan calls for.
+- Starting Docker Desktop, and starting or stopping this project's containers.
+- Resetting the local databases.
+- Live Voyage calls within the free tokens. Paid Claude API calls always need approval.
+
+**Finishing a phase:**
+
+1. Run every acceptance criterion exactly as `SPEC.md` writes it, plus `npm run verify`. Report the result of each.
+2. Leave the changes uncommitted. The user reviews them in their editor, so don't print diffs in the console.
+3. Give a detailed walkthrough in chat: each new concept in plain words, step by step, tied to the real files, with why it was chosen over the alternatives. This is a portfolio project that the user must be able to explain to employers.
+4. Ask for approval to commit, once for the whole phase.
+5. Ask separately for approval to push the branch and open its pull request.
+6. When CI is green, ask for approval, then merge and delete the branch. Criteria marked _(after push)_ that need the live site can only be checked after this.
+
+Each phase gets its own branch, named like `phase-2-ci`. Never commit, push or merge without the approval above.
+
+**Code comments:** almost none, only for real surprises. Older files have more; trim them when a phase edits the file.
+
+## Commands
+
+Node 22. Copy `.env.example` to `.env`, and run `docker compose up -d --wait` before anything that needs Postgres or Redis.
+
+- `npm run dev`: web on 5173, API on 3000.
+- `npm run verify`: lint, type checks and all tests, in parallel. CI runs the same command.
+- `npm run lint`, `npm run format`, `npm run typecheck`
+- `npm run test:unit -- env`: Jest files matching a name. Add `-t "<test name>"` for a single test.
+- `npm run test:api -- errors`: the same, for API tests.
+- `npm run test:e2e -- smoke.spec.ts`: one Playwright file. Add `-g "<test name>"` for a single test.
+- `npm run db:generate -- --name=<name>`: writes a migration after a change to `apps/api/src/db/schema.ts`.
+- `npm run db:migrate`, `npm run db:reset`: the reset erases the development database and refuses hosts that aren't local.
+
+`lint`, `typecheck` and `test:unit` read the compiled `packages/shared/dist`. After changing the shared package, run `npm run build:shared` first; `verify`, `test:api` and `test:e2e` already do.
+
+## Architecture
+
+npm workspaces: `packages/shared` holds the Zod schemas that define what the API returns. The API types its responses with them, and the web app parses responses with them.
+
+- **ESM throughout the API:** relative imports end in `.js`, and Jest runs in ESM mode.
+- **Dependency injection:** constructor parameters use an explicit `@Inject(...)`. `ConnectionsModule` provides the `pg.Pool` and `Redis` clients, with 2-second timeouts so that a dead service never hangs a request.
+- **App setup:** global settings belong in `configureApp`, not `main.ts`, because `apps/api/test/create-app.ts` uses it to start the same app for tests.
+- **Errors:** throw Nest HTTP exceptions; `ErrorFilter` turns everything into the shared `{ code, message, requestId }` format. Validate input with `ZodPipe`. New codes go in `packages/shared/src/error.ts`.
+- **Health:** `/api/health` returns 503 with a normal health body, not an error body, when the database is down. Redis being down only means `degraded`: Redis holds caches and counters, so features must work without it.
+- **Same origin:** the browser only calls `/api`, proxied by Vite locally and by Vercel in production, so there is no CORS setup.
+
+**Test isolation:** unit tests are `*.spec.ts` files beside the code, API tests are in `apps/api/test` and browser tests in `e2e`. API tests use the `app_test` database; browser tests use `app_e2e` on ports 3100 and 5174, so both can run alongside `npm run dev`. Both databases are reset on every run. API test files share one database and run one after another.

@@ -12,15 +12,24 @@
   "scripts": {
     "build": "npm run build --workspaces",
     "build:shared": "npm run build -w @copilot/shared",
-    "dev": "npm run build:shared && npm run build -w @copilot/api && concurrently -k -n shared,tsc,api,web \"npm run dev -w @copilot/shared\" \"npm run dev:build -w @copilot/api\" \"npm run dev -w @copilot/api\" \"npm run dev -w @copilot/web\"",
+    "dev": "npm run build:api && concurrently -k -n shared,tsc,api,web \"npm run dev -w @copilot/shared\" \"npm run dev:build -w @copilot/api\" \"npm run dev -w @copilot/api\" \"npm run dev -w @copilot/web\"",
     "format": "prettier --write .",
     "lint": "eslint . && prettier --check .",
-    "typecheck": "npm run typecheck --workspaces",
+    "typecheck": "npm run typecheck --workspaces && tsc --noEmit -p e2e",
     "test:unit": "node --experimental-vm-modules --disable-warning=ExperimentalWarning node_modules/jest/bin/jest.js",
-    "verify": "npm run build:shared && concurrently -g -n lint,types,unit \"npm run lint\" \"npm run typecheck\" \"npm run test:unit\""
+    "verify": "npm run build:api && concurrently -g -n lint,types,unit,api,e2e \"npm run lint\" \"npm run typecheck\" \"npm run test:unit\" \"npm run test:api:run\" \"npm run test:e2e:run\"",
+    "build:api": "npm run build:shared && npm run build -w @copilot/api",
+    "db:generate": "npm run db:generate -w @copilot/api --",
+    "db:migrate": "npm run build:api && npm run db -w @copilot/api -- migrate",
+    "db:reset": "npm run build:api && npm run db -w @copilot/api -- reset",
+    "test:api": "npm run build:api && npm run test:api:run --",
+    "test:api:run": "node --env-file=apps/api/test/test.env apps/api/dist/db/cli.js reset migrate && node --env-file=apps/api/test/test.env --experimental-vm-modules --disable-warning=ExperimentalWarning node_modules/jest/bin/jest.js -c jest.api.config.js",
+    "test:e2e": "npm run build:api && npm run test:e2e:run --",
+    "test:e2e:run": "playwright test -c e2e"
   },
   "devDependencies": {
     "@eslint/js": "^10",
+    "@playwright/test": "^1.66.1",
     "@types/jest": "^30",
     "@types/node": "^22",
     "concurrently": "^10.1.0",
