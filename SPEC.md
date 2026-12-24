@@ -234,8 +234,8 @@ All routes start with `/api`. The session is an `HttpOnly`, `Secure`, `SameSite=
 9. **MCP server, then polish:** the web app is complete without them, so they come last.
 
 **Commits and pushes**
-- Commit locally after each step and at the end of each phase.
-- Never push without your explicit approval. Phases that need code on GitHub include a step to ask for it.
+- Never commit without your explicit approval. Work stays uncommitted until you have reviewed it.
+- Never push without your explicit approval, which is separate from approval to commit. Phases that need code on GitHub include a step to ask for it.
 - Criteria marked *(after push)* can only pass once you approve. Until then, the phase stays open.
 
 ## Build phases
