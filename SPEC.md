@@ -194,6 +194,7 @@ All routes start with `/api`. The session is an `HttpOnly`, `Secure`, `SameSite=
 - 415 `UNSUPPORTED_FILE`: not really a PDF or DOCX.
 - 422 `CV_NO_TEXT`, `CV_ENCRYPTED`: scanned or password-protected file.
 - 429 `RATE_LIMITED`: includes `Retry-After`.
+- 500 `INTERNAL_ERROR`: unexpected error; the details go only to the log.
 - 502 `EMBEDDINGS_FAILED`, `LLM_FAILED`: provider error; the user can retry.
 - 503 `LLM_BUDGET_REACHED`: spending limit reached; browsing, ranking and the sample still work.
 
