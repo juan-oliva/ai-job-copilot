@@ -16,6 +16,7 @@ async function getHealth(databaseUrl = realUrl) {
 
 afterEach(async () => {
   process.env.DATABASE_URL = realUrl;
+  delete process.env.RENDER_GIT_COMMIT;
   await app?.close();
   app = undefined;
 });
@@ -24,7 +25,14 @@ describe('GET /health', () => {
   it('returns 200 when the database is up', async () => {
     const { response } = await getHealth();
     expect(response.status).toBe(200);
-    expect(response.body).toMatchObject({ db: 'up' });
+    expect(response.body).toMatchObject({ db: 'up', commit: null });
+    expect(response.headers['cache-control']).toBe('no-store');
+  });
+
+  it('returns the deployed commit', async () => {
+    process.env.RENDER_GIT_COMMIT = 'abc123';
+    const { response } = await getHealth();
+    expect(response.body).toMatchObject({ commit: 'abc123' });
   });
 
   it('returns 503 when the database refuses connections', async () => {

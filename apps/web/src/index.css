@@ -1,16 +1,81 @@
 :root {
   color-scheme: light dark;
+  --muted: light-dark(#57606a, #9aa4af);
+  --accent: light-dark(#0b5cad, #7ab8ff);
+  --notice: light-dark(#eef5fc, #16283a);
   font-family: system-ui, sans-serif;
-  line-height: 1.5;
+  line-height: 1.6;
+}
+
+main,
+footer {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
 }
 
 main {
-  max-width: 40rem;
-  margin: 4rem auto;
-  padding: 0 1rem;
+  padding-top: clamp(2rem, 10vh, 5rem);
 }
 
-ul {
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, 8vw, 2.75rem);
+  line-height: 1.15;
+}
+
+h2 {
+  margin-top: 2.5rem;
+  font-size: 1.25rem;
+}
+
+.lead {
+  margin-top: 0.75rem;
+  font-size: 1.25rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+ol {
+  padding-left: 1.25rem;
+}
+
+li + li {
+  margin-top: 0.5rem;
+}
+
+.notice {
+  padding: 1rem;
+  border-left: 4px solid var(--accent);
+  background: var(--notice);
+}
+
+.notice p {
+  margin-top: 0;
+}
+
+button {
+  padding: 0.5rem 1rem;
+  font: inherit;
+}
+
+footer {
+  margin-top: 3rem;
+  padding-bottom: 2rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
   padding: 0;
   list-style: none;
+}
+
+footer li {
+  margin: 0;
 }

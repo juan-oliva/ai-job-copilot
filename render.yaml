@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: ai-job-copilot-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: ai-job-copilot-redis
+          property: connectionString
+
+  - type: keyvalue
+    name: ai-job-copilot-redis
+    plan: free
+    region: frankfurt
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: []

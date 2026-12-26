@@ -3,11 +3,14 @@ import { Inject, Injectable } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import pg from 'pg';
 
+export const COMMIT = Symbol('COMMIT');
+
 @Injectable()
 export class HealthService {
   constructor(
     @Inject(pg.Pool) private readonly pool: Pick<pg.Pool, 'query'>,
     @Inject(Redis) private readonly redis: Pick<Redis, 'ping'>,
+    @Inject(COMMIT) private readonly commit: string | null,
   ) {}
 
   async check(): Promise<Health> {
@@ -16,7 +19,7 @@ export class HealthService {
       stateOf(() => this.redis.ping()),
     ]);
     const status = db === 'down' ? 'down' : redis === 'down' ? 'degraded' : 'ok';
-    return { status, db, redis };
+    return { status, db, redis, commit: this.commit };
   }
 }
 
