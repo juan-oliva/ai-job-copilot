@@ -1,0 +1,31 @@
+# AI Job Copilot
+
+Helps developers find remote jobs that fit their CV, and shows why each one fits with exact quotes from the CV and the offer.
+
+**Live site:** added after the first deploy
+
+> Work in progress. The site is live first, then features are added one at a time. [SPEC.md](SPEC.md) has the full plan.
+
+The first visit after 15 idle minutes takes about a minute, because the free server has to wake up.
+
+## How it's built
+
+- **Web:** React, Vite and React Query on Vercel, which also proxies `/api` to the API.
+- **API:** NestJS in a Docker container on Render, with Redis for caches and counters.
+- **Database:** PostgreSQL with pgvector on Neon.
+- **Shared:** Zod schemas that both the API and the web app use.
+- **Tests:** Jest, supertest and Playwright. Render deploys a commit only after they pass on GitHub Actions.
+
+## Run it locally
+
+You need Node 22 and Docker.
+
+```sh
+npm ci
+cp .env.example .env
+docker compose up -d --wait
+npm run db:migrate
+npm run dev
+```
+
+Then open http://localhost:5173. To run every check, install the test browser once with `npx playwright install chromium`, then use `npm run verify`.

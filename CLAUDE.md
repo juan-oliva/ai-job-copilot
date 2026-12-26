@@ -40,6 +40,7 @@ Node 22. Copy `.env.example` to `.env`, and run `docker compose up -d --wait` be
 - `npm run test:unit -- env`: Jest files matching a name. Add `-t "<test name>"` for a single test.
 - `npm run test:api -- errors`: the same, for API tests.
 - `npm run test:e2e -- smoke.spec.ts`: one Playwright file. Add `-g "<test name>"` for a single test.
+- `BASE_URL=<url> npm run test:e2e -- smoke.spec.ts`: runs against a live site, without starting local servers.
 - `npm run db:generate -- --name=<name>`: writes a migration after a change to `apps/api/src/db/schema.ts`.
 - `npm run db:migrate`, `npm run db:reset`: the reset erases the development database and refuses hosts that aren't local.
 
@@ -55,5 +56,6 @@ npm workspaces: `packages/shared` holds the Zod schemas that define what the API
 - **Errors:** throw Nest HTTP exceptions; `ErrorFilter` turns everything into the shared `{ code, message, requestId }` format. Validate input with `ZodPipe`. New codes go in `packages/shared/src/error.ts`.
 - **Health:** `/api/health` returns 503 with a normal health body, not an error body, when the database is down. Redis being down only means `degraded`: Redis holds caches and counters, so features must work without it.
 - **Same origin:** the browser only calls `/api`, proxied by Vite locally and by Vercel in production, so there is no CORS setup.
+- **Hosting:** `render.yaml` and the root `Dockerfile` define the API and Redis, `apps/web/vercel.json` the site and its proxy. The container runs migrations before it starts the API. Render's free API sleeps after 15 idle minutes, so nothing in the web app may poll it forever.
 
 **Test isolation:** unit tests are `*.spec.ts` files beside the code, API tests are in `apps/api/test` and browser tests in `e2e`. API tests use the `app_test` database; browser tests use `app_e2e` on ports 3100 and 5174, so both can run alongside `npm run dev`. Both databases are reset on every run. API test files share one database and run one after another.
