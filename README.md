@@ -2,7 +2,7 @@
 
 Helps developers find remote jobs that fit their CV, and shows why each one fits with exact quotes from the CV and the offer.
 
-**Live site:** added after the first deploy
+**Live site:** https://ai-job-copilot-y1t8.vercel.app
 
 > Work in progress. The site is live first, then features are added one at a time. [SPEC.md](SPEC.md) has the full plan.
 
