@@ -1,12 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
+  "installCommand": "cd ../.. && npm ci",
   "buildCommand": "npm --prefix ../.. run build:shared && npm run build",
   "outputDirectory": "dist",
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://ai-job-copilot-api.onrender.com/api/:path*"
+      "destination": "https://ai-job-copilot-api-4cq7.onrender.com/api/:path*"
     }
   ]
 }
