@@ -1,5 +1,14 @@
 import { sql } from 'drizzle-orm';
-import { check, integer, pgTable, text, timestamp, unique, vector } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  check,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+  vector,
+} from 'drizzle-orm/pg-core';
 
 export const SALARY_PERIODS = ['hourly', 'weekly', 'fortnightly', 'monthly', 'annual'] as const;
 
@@ -35,6 +44,26 @@ export const offers = pgTable(
     check(
       'offers_salary_period',
       sql`${table.salaryPeriod} in ('hourly', 'weekly', 'fortnightly', 'monthly', 'annual')`,
+    ),
+  ],
+);
+
+export const cvs = pgTable(
+  'cvs',
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    sessionHash: text('session_hash').unique('cvs_session_hash'),
+    text: text().notNull(),
+    skills: text().array().notNull(),
+    embedding: vector({ dimensions: 1024 }),
+    isSample: boolean('is_sample').notNull().default(false),
+    expiresAt: time('expires_at'),
+  },
+  (table) => [
+    // Only the sample CV may have no owner and no end date.
+    check(
+      'cvs_owner_and_expiry',
+      sql`${table.isSample} or (${table.sessionHash} is not null and ${table.expiresAt} is not null)`,
     ),
   ],
 );

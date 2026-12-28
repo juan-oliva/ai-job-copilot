@@ -10,6 +10,7 @@
     "dev": "node --env-file-if-exists=../../.env --watch --watch-preserve-output --enable-source-maps dist/main.js",
     "dev:build": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
     "ingest": "node --env-file-if-exists=../../.env --enable-source-maps dist/ingest/cli.js",
+    "purge": "node --env-file-if-exists=../../.env --enable-source-maps dist/cvs/purge-cli.js",
     "start": "node --enable-source-maps dist/main.js",
     "stats:offers": "node --env-file-if-exists=../../.env --enable-source-maps dist/ingest/stats.js",
     "typecheck": "tsc --noEmit"
@@ -20,11 +21,14 @@
     "@nestjs/core": "^12",
     "@nestjs/platform-express": "^12",
     "drizzle-orm": "^0.45.4",
+    "fflate": "^0.8.4",
     "html-to-text": "^10.0.1",
     "ioredis": "^6.2.0",
+    "mammoth": "^1.13.1",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
+    "unpdf": "^3.1.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

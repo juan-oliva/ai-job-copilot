@@ -19,6 +19,7 @@ export function Layout() {
             AI Job Copilot
           </Link>
           <NavLink to="/offers">Offers</NavLink>
+          <NavLink to="/cv">Your CV</NavLink>
         </nav>
       </header>
 

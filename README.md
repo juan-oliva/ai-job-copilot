@@ -15,6 +15,7 @@ The first visit after 15 idle minutes takes about a minute, because the free ser
 - **Database:** PostgreSQL with pgvector on Neon.
 - **Shared:** Zod schemas that both the API and the web app use.
 - **Offers:** remote jobs from [Himalayas](https://himalayas.app), imported every day by GitHub Actions.
+- **CVs:** the text is taken from a PDF or DOCX in memory, and the file is never stored. The CV belongs to an anonymous session cookie and expires after 24 hours; an hourly GitHub Actions job then erases it.
 - **Tests:** Jest, supertest and Playwright. Render deploys a commit only after they pass on GitHub Actions.
 
 ## Run it locally

@@ -1,8 +1,10 @@
 import {
+  cvSchema,
   errorBodySchema,
   healthSchema,
   offerListSchema,
   offerSchema,
+  type Cv,
   type ErrorCode,
   type Health,
   type Offer,
@@ -13,8 +15,11 @@ type Context = { signal: AbortSignal };
 
 /** An error the API explained, as opposed to a failed connection. */
 export class ApiError extends Error {
-  constructor(readonly code: ErrorCode) {
-    super(code);
+  constructor(
+    readonly code: ErrorCode,
+    message: string,
+  ) {
+    super(message);
   }
 }
 
@@ -32,9 +37,37 @@ export async function fetchOffer(id: string, context: Context): Promise<Offer> {
   return offerSchema.parse(await getJson(`/api/offers/${encodeURIComponent(id)}`, context));
 }
 
-async function getJson(url: string, { signal }: Context): Promise<unknown> {
-  const response = await fetch(url, { signal });
-  const body: unknown = await response.json();
-  if (!response.ok) throw new ApiError(errorBodySchema.parse(body).code);
-  return body;
+/** Null means that this visitor has no CV, or that it has expired. */
+export async function fetchCv(context: Context): Promise<Cv | null> {
+  try {
+    return cvSchema.parse(await getJson('/api/cvs/current', context));
+  } catch (error) {
+    if (error instanceof ApiError && error.code === 'CV_NOT_FOUND') return null;
+    throw error;
+  }
+}
+
+export async function uploadCv(file: File): Promise<Cv> {
+  const body = new FormData();
+  body.append('file', file);
+  return cvSchema.parse(await getJson('/api/cvs', { method: 'POST', body }));
+}
+
+export async function deleteCv(): Promise<void> {
+  const response = await fetch('/api/cvs/current', { method: 'DELETE' });
+  if (response.ok) return;
+  const error = await toError(response);
+  // Already gone, for example deleted in another tab.
+  if (error.code !== 'CV_NOT_FOUND') throw error;
+}
+
+async function getJson(url: string, options: RequestInit): Promise<unknown> {
+  const response = await fetch(url, options);
+  if (!response.ok) throw await toError(response);
+  return response.json();
+}
+
+async function toError(response: Response): Promise<ApiError> {
+  const { code, message } = errorBodySchema.parse(await response.json());
+  return new ApiError(code, message);
 }
