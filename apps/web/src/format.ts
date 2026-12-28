@@ -2,6 +2,7 @@ import type { OfferSummary } from '@copilot/shared';
 
 const regions = new Intl.DisplayNames('en', { type: 'region' });
 const dates = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' });
+const times = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 const PERIODS = {
   hourly: 'an hour',
   weekly: 'a week',
@@ -13,6 +14,7 @@ const PERIODS = {
 export const countryName = (code: string) => regions.of(code) ?? code;
 export const countryNames = (codes: readonly string[]) => codes.map(countryName).sort();
 export const formatDate = (iso: string) => dates.format(new Date(iso));
+export const formatTime = (iso: string) => times.format(new Date(iso));
 
 /** Names up to three countries, starting with the ones the visitor chose. */
 export function shortLocation(codes: string[], chosen: string[]): string {

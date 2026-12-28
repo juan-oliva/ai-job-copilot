@@ -71,7 +71,8 @@ li + li {
 
 button,
 .button,
-input[type='search'] {
+input[type='search'],
+input[type='file'] {
   padding: 0.5rem 1rem;
   font: inherit;
 }
@@ -86,6 +87,19 @@ input[type='search'] {
 
 .muted {
   color: var(--muted);
+}
+
+.cv-form {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  margin: 1.5rem 0;
+}
+
+.cv-form input {
+  max-width: 100%;
+  box-sizing: border-box;
+  padding-left: 0;
 }
 
 .search {

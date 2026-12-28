@@ -44,6 +44,7 @@ Node 22. Copy `.env.example` to `.env`, and run `docker compose up -d --wait` be
 - `npm run db:generate -- --name=<name>`: writes a migration after a change to `apps/api/src/db/schema.ts`.
 - `npm run db:migrate`, `npm run db:reset`: the reset erases the development database and refuses hosts that aren't local.
 - `npm run ingest -- --source=himalayas`: imports live offers into `DATABASE_URL`. It takes 4–5 minutes, because requests are paced at one per second.
+- `npm run purge`: deletes expired CVs from `DATABASE_URL`.
 - `npm run stats:offers`: counts open offers by country and role. `--min=<n>` and `--min-es=<n>` make it fail below those counts.
 
 `lint`, `typecheck` and `test:unit` read the compiled `packages/shared/dist`. After changing the shared package, run `npm run build:shared` first; `verify`, `test:api` and `test:e2e` already do.
@@ -59,7 +60,8 @@ npm workspaces: `packages/shared` holds the Zod schemas that define what the API
 - **Health:** `/api/health` returns 503 with a normal health body, not an error body, when the database is down. Redis being down only means `degraded`: Redis holds caches and counters, so features must work without it.
 - **Import:** `apps/api/src/ingest` runs from the command line, outside Nest. A `JobSource` only fetches; `ingest.ts` filters, converts and saves, whatever the source. Test fixtures are written by hand, never copied from real offers.
 - **Offers:** `/api/offers` caches each list in Redis for 10 minutes. In the web app, a missing `country` in the page address means Spain and `all` means every country; in the API, a missing `country` means every country.
-- **Daily import:** `.github/workflows/ingest.yml` writes to the production database, using the `DATABASE_URL` secret of the GitHub repository.
+- **CVs:** a CV belongs to the hash of a session cookie, which the first upload sets. CV text must never reach the logs, so `ErrorFilter` leaves the values out of failed queries and `extract-text.ts` logs only the name of a parser's error. For an error code that the status alone doesn't determine, throw `CodedException`. Code that depends on the time uses `Clock`, so tests can move it.
+- **Daily import:** `.github/workflows/ingest.yml` writes to the production database, using the `DATABASE_URL` secret of the GitHub repository. `purge.yml` uses it too, every hour.
 - **Same origin:** the browser only calls `/api`, proxied by Vite locally and by Vercel in production, so there is no CORS setup.
 - **Hosting:** `render.yaml` and the root `Dockerfile` define the API and Redis, `apps/web/vercel.json` the site and its proxy. The container runs migrations before it starts the API. Render's free API sleeps after 15 idle minutes, so nothing in the web app may poll it forever.
 

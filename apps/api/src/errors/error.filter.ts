@@ -7,7 +7,9 @@ import {
   type ArgumentsHost,
   type ExceptionFilter,
 } from '@nestjs/common';
+import { DrizzleQueryError } from 'drizzle-orm';
 import type { Response } from 'express';
+import { CodedException } from './coded.exception.js';
 
 /** Turns everything thrown while handling a request into the shared error format. */
 @Catch()
@@ -21,8 +23,7 @@ export class ErrorFilter implements ExceptionFilter {
     const isServerError = status >= 500;
 
     if (isServerError) {
-      const detail = error instanceof Error ? error.stack : String(error);
-      this.logger.error(`[${requestId}] ${detail}`);
+      this.logger.error(`[${requestId}] ${detailOf(error)}`);
     }
     // Too late for an error body: cut the connection so the client sees a failure.
     if (response.headersSent) {
@@ -30,14 +31,25 @@ export class ErrorFilter implements ExceptionFilter {
       return;
     }
 
+    if (error instanceof CodedException && error.retryAfterSeconds !== undefined) {
+      response.setHeader('Retry-After', error.retryAfterSeconds);
+    }
     const body: ErrorBody = {
-      code: codeOf(status),
+      code: error instanceof CodedException ? error.code : codeOf(status),
       // Unexpected errors may contain internals, so their message only goes to the log.
       message: isServerError ? 'Something went wrong. Please try again.' : (error as Error).message,
       requestId,
     };
     response.status(status).json(body);
   }
+}
+
+function detailOf(error: unknown): string {
+  // Drizzle's message and stack include the query's values, such as the text of a CV.
+  if (error instanceof DrizzleQueryError) {
+    return `Failed query: ${error.query}\n${error.cause?.stack}`;
+  }
+  return error instanceof Error ? (error.stack ?? error.message) : String(error);
 }
 
 function statusOf(error: unknown): number {

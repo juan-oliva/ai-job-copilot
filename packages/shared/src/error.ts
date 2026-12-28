@@ -3,7 +3,14 @@ import { z } from 'zod';
 export const errorCodeSchema = z.enum([
   'INVALID_INPUT',
   'NOT_FOUND',
+  'CV_NOT_FOUND',
   'OFFER_CLOSED',
+  'FILE_TOO_LARGE',
+  'CV_TOO_LONG',
+  'UNSUPPORTED_FILE',
+  'CV_NO_TEXT',
+  'CV_ENCRYPTED',
+  'RATE_LIMITED',
   'INTERNAL_ERROR',
 ]);
 

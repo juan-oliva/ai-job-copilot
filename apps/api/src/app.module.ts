@@ -1,5 +1,9 @@
 import { Module } from '@nestjs/common';
 import { ConnectionsModule } from './connections.module.js';
+import { Clock } from './clock.js';
+import { CvsController } from './cvs/cvs.controller.js';
+import { CvsService } from './cvs/cvs.service.js';
+import { UploadLimit } from './cvs/upload-limit.js';
 import { parseEnv } from './env.js';
 import { HealthController } from './health/health.controller.js';
 import { COMMIT, HealthService } from './health/health.service.js';
@@ -9,11 +13,14 @@ import { OffersService } from './offers/offers.service.js';
 
 @Module({
   imports: [ConnectionsModule],
-  controllers: [HealthController, OffersController],
+  controllers: [CvsController, HealthController, OffersController],
   providers: [
+    Clock,
+    CvsService,
     HealthService,
     OffersCache,
     OffersService,
+    UploadLimit,
     { provide: COMMIT, useFactory: () => parseEnv(process.env).RENDER_GIT_COMMIT ?? null },
   ],
 })

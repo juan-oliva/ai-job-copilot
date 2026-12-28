@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
+import { CvPage } from './CvPage';
 import { HomePage } from './HomePage';
 import { Layout } from './Layout';
 import { NotFoundPage } from './NotFoundPage';
@@ -11,6 +12,7 @@ const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { path: '/', element: <HomePage /> },
+      { path: '/cv', element: <CvPage /> },
       { path: '/offers', element: <OffersPage /> },
       { path: '/offers/:id', element: <OfferPage /> },
       { path: '*', element: <NotFoundPage /> },
