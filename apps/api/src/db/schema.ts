@@ -1,6 +1,8 @@
 import { sql } from 'drizzle-orm';
 import { check, integer, pgTable, text, timestamp, unique, vector } from 'drizzle-orm/pg-core';
 
+export const SALARY_PERIODS = ['hourly', 'weekly', 'fortnightly', 'monthly', 'annual'] as const;
+
 const time = (name: string) => timestamp(name, { withTimezone: true });
 
 export const offers = pgTable(
@@ -11,7 +13,6 @@ export const offers = pgTable(
     externalId: text('external_id').notNull(),
     title: text().notNull(),
     company: text().notNull(),
-    /** Plain text, never HTML. */
     description: text().notNull(),
     /** ISO country codes where the job can be done. Empty means open everywhere. */
     countries: text().array().notNull(),
@@ -19,18 +20,23 @@ export const offers = pgTable(
     salaryMin: integer('salary_min'),
     salaryMax: integer('salary_max'),
     salaryCurrency: text('salary_currency'),
+    salaryPeriod: text('salary_period', { enum: SALARY_PERIODS }),
     sourceUrl: text('source_url').notNull(),
     applyUrl: text('apply_url').notNull(),
     publishedAt: time('published_at').notNull(),
     expiresAt: time('expires_at'),
-    /** Null while the offer is open. */
     closedAt: time('closed_at'),
-    /** Changes when the offer does, so unchanged offers aren't embedded again. */
+    /** Covers everything but the dates, so unchanged offers aren't embedded again. */
     contentHash: text('content_hash').notNull(),
-    /** Null until Voyage has embedded the offer. */
     embedding: vector({ dimensions: 1024 }),
   },
-  (table) => [unique('offers_source_external_id').on(table.source, table.externalId)],
+  (table) => [
+    unique('offers_source_external_id').on(table.source, table.externalId),
+    check(
+      'offers_salary_period',
+      sql`${table.salaryPeriod} in ('hourly', 'weekly', 'fortnightly', 'monthly', 'annual')`,
+    ),
+  ],
 );
 
 export const ingestRuns = pgTable(

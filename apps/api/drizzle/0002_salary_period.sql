@@ -1,0 +1,2 @@
+ALTER TABLE "offers" ADD COLUMN "salary_period" text;--> statement-breakpoint
+ALTER TABLE "offers" ADD CONSTRAINT "offers_salary_period" CHECK ("offers"."salary_period" in ('hourly', 'weekly', 'fortnightly', 'monthly', 'annual'));

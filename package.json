@@ -22,6 +22,8 @@
     "db:generate": "npm run db:generate -w @copilot/api --",
     "db:migrate": "npm run build:api && npm run db -w @copilot/api -- migrate",
     "db:reset": "npm run build:api && npm run db -w @copilot/api -- reset",
+    "ingest": "npm run build:api && npm run ingest -w @copilot/api --",
+    "stats:offers": "npm run build:api && npm run stats:offers -w @copilot/api --",
     "test:api": "npm run build:api && npm run test:api:run --",
     "test:api:run": "node --env-file=apps/api/test/test.env apps/api/dist/db/cli.js reset migrate && node --env-file=apps/api/test/test.env --experimental-vm-modules --disable-warning=ExperimentalWarning node_modules/jest/bin/jest.js -c jest.api.config.js",
     "test:e2e": "npm run build:api && npm run test:e2e:run --",

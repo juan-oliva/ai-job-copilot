@@ -9,7 +9,9 @@
     "db:generate": "drizzle-kit generate",
     "dev": "node --env-file-if-exists=../../.env --watch --watch-preserve-output --enable-source-maps dist/main.js",
     "dev:build": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "ingest": "node --env-file-if-exists=../../.env --enable-source-maps dist/ingest/cli.js",
     "start": "node --enable-source-maps dist/main.js",
+    "stats:offers": "node --env-file-if-exists=../../.env --enable-source-maps dist/ingest/stats.js",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -18,6 +20,7 @@
     "@nestjs/core": "^12",
     "@nestjs/platform-express": "^12",
     "drizzle-orm": "^0.45.4",
+    "html-to-text": "^10.0.1",
     "ioredis": "^6.2.0",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
@@ -27,6 +30,7 @@
   "devDependencies": {
     "@nestjs/testing": "^12.7.6",
     "@types/express": "^5",
+    "@types/html-to-text": "^9.0.4",
     "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
     "drizzle-kit": "^0.31.11",
