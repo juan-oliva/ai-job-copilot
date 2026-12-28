@@ -1,9 +1,9 @@
 import { parseArgs } from 'node:util';
-import { and, gt, isNull, or } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 import { offers } from '../db/schema.js';
-import { parseEnv } from '../env.js';
+import { parseDatabaseEnv } from '../env.js';
+import { isOpen } from '../offers/open-offers.js';
 import { isInEu } from './country-map.js';
 import { ROLES, roleOf } from './role-filter.js';
 
@@ -14,13 +14,11 @@ async function run() {
   const minimum = parseMinimum('min', values.min);
   const minimumSpain = parseMinimum('min-es', values['min-es']);
 
-  const pool = new pg.Pool({ connectionString: parseEnv(process.env).DATABASE_URL });
+  const pool = new pg.Pool({ connectionString: parseDatabaseEnv(process.env).DATABASE_URL });
   const open = await drizzle(pool)
     .select({ title: offers.title, skills: offers.skills, countries: offers.countries })
     .from(offers)
-    .where(
-      and(isNull(offers.closedAt), or(isNull(offers.expiresAt), gt(offers.expiresAt, new Date()))),
-    );
+    .where(isOpen());
   await pool.end();
 
   const openTo = (test: (code: string) => boolean) =>

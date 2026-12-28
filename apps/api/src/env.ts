@@ -1,7 +1,9 @@
 import { z } from 'zod';
 
-const envSchema = z.object({
+const databaseEnvSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, error: 'must be a postgresql:// URL' }),
+});
+const envSchema = databaseEnvSchema.extend({
   REDIS_URL: z.url({ protocol: /^rediss?$/, error: 'must be a redis:// URL' }),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   RENDER_GIT_COMMIT: z.string().optional(),
@@ -9,8 +11,19 @@ const envSchema = z.object({
 
 export type Env = z.infer<typeof envSchema>;
 
-export function parseEnv(source: Record<string, string | undefined>): Env {
-  const result = envSchema.safeParse(source);
+type Source = Record<string, string | undefined>;
+
+export function parseEnv(source: Source): Env {
+  return parse(envSchema, source);
+}
+
+/** For command-line jobs, which run where there is no Redis. */
+export function parseDatabaseEnv(source: Source) {
+  return parse(databaseEnvSchema, source);
+}
+
+function parse<T>(schema: z.ZodType<T>, source: Source): T {
+  const result = schema.safeParse(source);
   if (result.success) return result.data;
 
   const problems = result.error.issues.map((issue) => {

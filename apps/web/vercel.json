@@ -8,6 +8,7 @@
     {
       "source": "/api/:path*",
       "destination": "https://ai-job-copilot-api-4cq7.onrender.com/api/:path*"
-    }
+    },
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

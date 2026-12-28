@@ -14,6 +14,7 @@ The first visit after 15 idle minutes takes about a minute, because the free ser
 - **API:** NestJS in a Docker container on Render, with Redis for caches and counters.
 - **Database:** PostgreSQL with pgvector on Neon.
 - **Shared:** Zod schemas that both the API and the web app use.
+- **Offers:** remote jobs from [Himalayas](https://himalayas.app), imported every day by GitHub Actions.
 - **Tests:** Jest, supertest and Playwright. Render deploys a commit only after they pass on GitHub Actions.
 
 ## Run it locally
@@ -25,6 +26,7 @@ npm ci
 cp .env.example .env
 docker compose up -d --wait
 npm run db:migrate
+npm run ingest -- --source=himalayas # real offers, takes about 5 minutes
 npm run dev
 ```
 

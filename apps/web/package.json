@@ -12,7 +12,8 @@
     "@copilot/shared": "*",
     "@tanstack/react-query": "^5.108.9",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-router": "^7.18.8"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",
