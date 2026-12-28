@@ -15,6 +15,13 @@
       "when": 1798102976662,
       "tag": "0001_offers_and_ingest_runs",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798455191230,
+      "tag": "0002_salary_period",
+      "breakpoints": true
     }
   ]
 }

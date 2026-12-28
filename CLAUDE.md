@@ -43,6 +43,8 @@ Node 22. Copy `.env.example` to `.env`, and run `docker compose up -d --wait` be
 - `BASE_URL=<url> npm run test:e2e -- smoke.spec.ts`: runs against a live site, without starting local servers.
 - `npm run db:generate -- --name=<name>`: writes a migration after a change to `apps/api/src/db/schema.ts`.
 - `npm run db:migrate`, `npm run db:reset`: the reset erases the development database and refuses hosts that aren't local.
+- `npm run ingest -- --source=himalayas`: imports live offers into `DATABASE_URL`. It takes 4–5 minutes, because requests are paced at one per second.
+- `npm run stats:offers`: counts open offers by country and role. `--min=<n>` and `--min-es=<n>` make it fail below those counts.
 
 `lint`, `typecheck` and `test:unit` read the compiled `packages/shared/dist`. After changing the shared package, run `npm run build:shared` first; `verify`, `test:api` and `test:e2e` already do.
 
@@ -55,6 +57,7 @@ npm workspaces: `packages/shared` holds the Zod schemas that define what the API
 - **App setup:** global settings belong in `configureApp`, not `main.ts`, because `apps/api/test/create-app.ts` uses it to start the same app for tests.
 - **Errors:** throw Nest HTTP exceptions; `ErrorFilter` turns everything into the shared `{ code, message, requestId }` format. Validate input with `ZodPipe`. New codes go in `packages/shared/src/error.ts`.
 - **Health:** `/api/health` returns 503 with a normal health body, not an error body, when the database is down. Redis being down only means `degraded`: Redis holds caches and counters, so features must work without it.
+- **Import:** `apps/api/src/ingest` runs from the command line, outside Nest. A `JobSource` only fetches; `ingest.ts` filters, converts and saves, whatever the source. Test fixtures are written by hand, never copied from real offers.
 - **Same origin:** the browser only calls `/api`, proxied by Vite locally and by Vercel in production, so there is no CORS setup.
 - **Hosting:** `render.yaml` and the root `Dockerfile` define the API and Redis, `apps/web/vercel.json` the site and its proxy. The container runs migrations before it starts the API. Render's free API sleeps after 15 idle minutes, so nothing in the web app may poll it forever.
 
