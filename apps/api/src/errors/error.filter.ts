@@ -52,5 +52,6 @@ function statusOf(error: unknown): number {
 
 function codeOf(status: number): ErrorCode {
   if (status >= 500) return 'INTERNAL_ERROR';
-  return status === 404 ? 'NOT_FOUND' : 'INVALID_INPUT';
+  if (status === 404) return 'NOT_FOUND';
+  return status === 410 ? 'OFFER_CLOSED' : 'INVALID_INPUT';
 }

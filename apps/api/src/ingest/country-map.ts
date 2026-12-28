@@ -1,8 +1,7 @@
-const EU = [
-  ...['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE'],
-  ...['IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE'],
-];
-const TARGET_COUNTRIES = new Set([...EU, 'US']);
+import { COUNTRIES, EU_COUNTRIES } from '@copilot/shared';
+
+const EU = new Set<string>(EU_COUNTRIES);
+const TARGET_COUNTRIES = new Set<string>(COUNTRIES);
 
 /** Names that differ from the ones built into Node. */
 const ALIASES: Record<string, string> = {
@@ -55,7 +54,7 @@ export function isOpenToTargetCountries(codes: string[]): boolean {
 }
 
 export function isInEu(code: string): boolean {
-  return EU.includes(code);
+  return EU.has(code);
 }
 
 function buildCodesByName(): Map<string, string> {

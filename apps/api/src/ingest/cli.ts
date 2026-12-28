@@ -1,7 +1,7 @@
 import { parseArgs } from 'node:util';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
-import { parseEnv } from '../env.js';
+import { parseDatabaseEnv } from '../env.js';
 import { HimalayasAdapter } from './himalayas-adapter.js';
 import { ingest } from './ingest.js';
 import type { JobSource } from './job-source.js';
@@ -13,7 +13,7 @@ async function run() {
   const createSource = sources[values.source ?? ''];
   if (!createSource) throw new Error(`Name a source: --source=${Object.keys(sources).join('|')}`);
 
-  const pool = new pg.Pool({ connectionString: parseEnv(process.env).DATABASE_URL });
+  const pool = new pg.Pool({ connectionString: parseDatabaseEnv(process.env).DATABASE_URL });
   // Without a listener, losing an idle connection would crash the process.
   pool.on('error', (error) => console.warn(`Postgres connection lost: ${error.message}`));
   try {
@@ -31,7 +31,8 @@ async function run() {
 try {
   await run();
 } catch (error) {
-  const { message, code } = error as Error & { code?: string };
+  // Drizzle's own message is the query; the reason is in its cause.
+  const { message, code } = ((error as Error).cause ?? error) as Error & { code?: string };
   console.error(message || code);
   process.exitCode = 1;
 }
