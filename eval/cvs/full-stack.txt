@@ -1,0 +1,24 @@
+Marcos Invented
+Full-stack Developer
+Seville, Spain. Spanish (native), English (B2). Works remotely.
+
+Summary
+Full-stack developer with six years of experience building web products in TypeScript, from the database to the interface. Most useful in small teams that own a product from end to end.
+
+Experience
+
+Full-stack Developer, Example Bookings (2022 to today)
+Built the booking and payment flows of a platform used by 900 hotels. Next.js and React on the front, NestJS and PostgreSQL behind it.
+Moved the API from JavaScript to TypeScript in stages, without stopping releases.
+Added Playwright tests for the main flows and a CI/CD pipeline that deploys to AWS several times a day.
+Reduced the slowest search from 4 seconds to 300 milliseconds with better indexes and a Redis cache.
+
+Web Developer, Example Digital Agency (2020 to 2022)
+Delivered 12 web applications for clients with React, Node.js, Express and MongoDB.
+Integrated payments, maps and email services through REST and GraphQL APIs.
+
+Skills
+TypeScript, JavaScript, React, Next.js, Node.js, NestJS, Express, PostgreSQL, MongoDB, Redis, GraphQL, REST, Docker, AWS, Playwright, Jest, Tailwind, Git, CI/CD
+
+Education
+Higher vocational diploma in Web Application Development, 2020

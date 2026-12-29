@@ -7,3 +7,5 @@ private
 apps/api/drizzle
 playwright-report
 test-results
+eval/labels.json
+eval/pools.json

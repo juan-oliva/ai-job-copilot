@@ -31,7 +31,7 @@ export async function embedOffers(
       .limit(BATCH_SIZE);
     if (batch.length === 0) break;
 
-    const embeddings = await embedder.embed(batch.map(toText), 'document');
+    const embeddings = await embedder.embed(batch.map(offerText), 'document');
     const ids = batch.map(({ id }) => id);
     const hashes = batch.map(({ contentHash }) => contentHash);
     const vectors = embeddings.map((embedding) => JSON.stringify(embedding));
@@ -48,7 +48,7 @@ export async function embedOffers(
   return embedded;
 }
 
-function toText({
+export function offerText({
   title,
   skills,
   description,

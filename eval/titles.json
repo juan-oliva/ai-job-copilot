@@ -1,0 +1,6 @@
+{
+  "ai-engineer": ["AI Engineer", "LLM Engineer", "Machine Learning Engineer"],
+  "full-stack": ["Full-stack Developer", "Full-stack Engineer", "TypeScript Developer"],
+  "frontend": ["Frontend Developer", "Frontend Engineer", "React Developer"],
+  "backend": ["Backend Developer", "Backend Engineer", "Node.js Developer"]
+}
