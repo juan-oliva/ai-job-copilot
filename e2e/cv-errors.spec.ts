@@ -13,7 +13,7 @@ test('explains what to do with a scanned CV, and a good one then works', async (
 
   await file.setInputFiles(`${FIXTURES}cv.docx`);
   await upload.click();
-  await expect(page.getByText('Your CV was read.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your best matches' })).toBeVisible();
   await expect(page.getByRole('alert')).toBeHidden();
 });
 

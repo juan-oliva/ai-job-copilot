@@ -9,6 +9,7 @@
     "db:generate": "drizzle-kit generate",
     "dev": "node --env-file-if-exists=../../.env --watch --watch-preserve-output --enable-source-maps dist/main.js",
     "dev:build": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "embed:backfill": "node --env-file-if-exists=../../.env --enable-source-maps dist/embeddings/backfill-cli.js",
     "ingest": "node --env-file-if-exists=../../.env --enable-source-maps dist/ingest/cli.js",
     "purge": "node --env-file-if-exists=../../.env --enable-source-maps dist/cvs/purge-cli.js",
     "start": "node --enable-source-maps dist/main.js",

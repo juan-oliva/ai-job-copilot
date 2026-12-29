@@ -1,10 +1,10 @@
-import { parseEnv } from '../env.js';
+import { parseDatabaseEnv } from '../env.js';
 import { migrateDatabase } from './migrate.js';
 import { resetDatabase } from './reset.js';
 
 /** Runs the named steps in order, e.g. `node dist/db/cli.js reset migrate`. */
 async function run(steps: string[]) {
-  const { DATABASE_URL } = parseEnv(process.env);
+  const { DATABASE_URL } = parseDatabaseEnv(process.env);
   if (steps.length === 0) throw new Error('Name a step: reset or migrate.');
   for (const step of steps) {
     if (step === 'reset') {

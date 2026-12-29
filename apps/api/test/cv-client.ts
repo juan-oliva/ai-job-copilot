@@ -19,6 +19,8 @@ export function visitor(app: NestExpressApplication) {
       return response;
     },
     current: () => request(server).get('/api/cvs/current').set('Cookie', cookie),
+    matches: (query: Record<string, string> = {}) =>
+      request(server).get('/api/matches').query(query).set('Cookie', cookie),
     remove: () => request(server).delete('/api/cvs/current').set('Cookie', cookie),
   };
 }

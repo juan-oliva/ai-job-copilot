@@ -26,6 +26,9 @@ export default defineConfig({
             DATABASE_URL: 'postgresql://app:app@localhost:5432/app_e2e',
             REDIS_URL: 'redis://localhost:6379/2',
             PORT: API_PORT,
+            VOYAGE_API_KEY: 'fake',
+            // The fake server in seed.ts.
+            VOYAGE_URL: 'http://localhost:3101',
           },
           url: `http://localhost:${API_PORT}/api/health`,
         },

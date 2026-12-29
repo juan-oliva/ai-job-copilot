@@ -12,6 +12,8 @@ import {
 
 export const SALARY_PERIODS = ['hourly', 'weekly', 'fortnightly', 'monthly', 'annual'] as const;
 
+export const EMBEDDING_DIMENSIONS = 1024;
+
 const time = (name: string) => timestamp(name, { withTimezone: true });
 
 export const offers = pgTable(
@@ -37,7 +39,7 @@ export const offers = pgTable(
     closedAt: time('closed_at'),
     /** Covers everything but the dates, so unchanged offers aren't embedded again. */
     contentHash: text('content_hash').notNull(),
-    embedding: vector({ dimensions: 1024 }),
+    embedding: vector({ dimensions: EMBEDDING_DIMENSIONS }),
   },
   (table) => [
     unique('offers_source_external_id').on(table.source, table.externalId),
@@ -55,7 +57,7 @@ export const cvs = pgTable(
     sessionHash: text('session_hash').unique('cvs_session_hash'),
     text: text().notNull(),
     skills: text().array().notNull(),
-    embedding: vector({ dimensions: 1024 }),
+    embedding: vector({ dimensions: EMBEDDING_DIMENSIONS }),
     isSample: boolean('is_sample').notNull().default(false),
     expiresAt: time('expires_at'),
   },

@@ -13,6 +13,8 @@ import {
 } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { ingestRuns, offers } from '../db/schema.js';
+import { embedOffers } from '../embeddings/embed-offers.js';
+import type { Embedder } from '../embeddings/voyage-client.js';
 import { isOpenToTargetCountries, mapCountries } from './country-map.js';
 import { htmlToText } from './html-to-text.js';
 import type { JobSource, Log, SourceJob } from './job-source.js';
@@ -24,10 +26,11 @@ const MAX_CLOSED_CHECKS = 300;
 type Run = typeof ingestRuns.$inferSelect;
 type NewOffer = typeof offers.$inferInsert;
 
-/** Never throws because of the source: a failed fetch is recorded in the returned run. */
+/** Never throws because of the source or Voyage: a failure is recorded in the returned run. */
 export async function ingest(
   db: NodePgDatabase,
   source: JobSource,
+  embedder: Embedder,
   { now = new Date(), log = console.log as Log } = {},
 ): Promise<Run> {
   const [run] = await db.insert(ingestRuns).values({ source: source.name }).returning();
@@ -47,12 +50,15 @@ export async function ingest(
     if (seen.size === 0) throw new Error('The source returned no jobs');
     counts.closed += await closeMissing(db, source, seen, now);
   } catch (caught) {
-    // Drizzle's own message repeats the whole query, descriptions included.
-    const { message, cause } = caught as Error;
-    error = cause instanceof Error ? cause.message : message;
+    error = reasonOf(caught);
   }
   if (unknownCountries.size > 0) log(`Unknown countries: ${[...unknownCountries].join('; ')}`);
   counts.closed += await closeExpired(db, source.name, now);
+  try {
+    await embedOffers(db, embedder, { now, log });
+  } catch (caught) {
+    error ??= reasonOf(caught);
+  }
 
   const [finished] = await db
     .update(ingestRuns)
@@ -66,6 +72,12 @@ export async function ingest(
     .where(eq(ingestRuns.id, run!.id))
     .returning();
   return finished!;
+}
+
+function reasonOf(error: unknown): string {
+  // Drizzle's own message repeats the whole query, descriptions included.
+  const { message, cause } = error as Error;
+  return cause instanceof Error ? cause.message : message;
 }
 
 function toOffer(source: string, job: SourceJob, now: Date, unknown: Set<string>): NewOffer | null {

@@ -1,13 +1,18 @@
-import { parseDatabaseEnv, parseEnv } from './env.js';
+import { parseDatabaseEnv, parseEnv, parseIngestEnv } from './env.js';
 
 const valid = {
   DATABASE_URL: 'postgresql://app:app@localhost:5432/app',
   REDIS_URL: 'redis://localhost:6379',
+  VOYAGE_API_KEY: 'key',
 };
 
 describe('parseEnv', () => {
   it('accepts a valid environment and defaults the port', () => {
-    expect(parseEnv(valid)).toEqual({ ...valid, PORT: 3000 });
+    expect(parseEnv(valid)).toEqual({
+      ...valid,
+      PORT: 3000,
+      VOYAGE_URL: 'https://api.voyageai.com/v1',
+    });
   });
 
   it('reads the port as a number', () => {
@@ -15,17 +20,26 @@ describe('parseEnv', () => {
   });
 
   it('names a missing DATABASE_URL', () => {
-    expect(() => parseEnv({ REDIS_URL: valid.REDIS_URL })).toThrow(/DATABASE_URL: missing/);
+    expect(() => parseEnv({ ...valid, DATABASE_URL: undefined })).toThrow(/DATABASE_URL: missing/);
   });
 
   it('names every missing variable at once', () => {
-    expect(() => parseEnv({})).toThrow(/DATABASE_URL: missing\n.*REDIS_URL: missing/);
+    expect(() => parseEnv({})).toThrow(
+      /DATABASE_URL: missing\n.*VOYAGE_API_KEY: missing\n.*REDIS_URL: missing/,
+    );
   });
 
   it('needs only the database for command-line jobs', () => {
     const { DATABASE_URL } = valid;
     expect(parseDatabaseEnv({ DATABASE_URL })).toEqual({ DATABASE_URL });
     expect(() => parseDatabaseEnv({})).toThrow(/DATABASE_URL: missing/);
+  });
+
+  it('needs the database and Voyage, but no Redis, for the import', () => {
+    expect(parseIngestEnv({ ...valid, REDIS_URL: undefined }).VOYAGE_API_KEY).toBe('key');
+    expect(() => parseIngestEnv({ DATABASE_URL: valid.DATABASE_URL })).toThrow(
+      /VOYAGE_API_KEY: missing/,
+    );
   });
 
   it('rejects a bad value without printing it', () => {

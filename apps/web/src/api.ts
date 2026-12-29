@@ -2,11 +2,13 @@ import {
   cvSchema,
   errorBodySchema,
   healthSchema,
+  matchListSchema,
   offerListSchema,
   offerSchema,
   type Cv,
   type ErrorCode,
   type Health,
+  type MatchList,
   type Offer,
   type OfferList,
 } from '@copilot/shared';
@@ -35,6 +37,10 @@ export async function fetchOffers(search: string, context: Context): Promise<Off
 
 export async function fetchOffer(id: string, context: Context): Promise<Offer> {
   return offerSchema.parse(await getJson(`/api/offers/${encodeURIComponent(id)}`, context));
+}
+
+export async function fetchMatches(search: string, context: Context): Promise<MatchList> {
+  return matchListSchema.parse(await getJson(`/api/matches?${search}`, context));
 }
 
 /** Null means that this visitor has no CV, or that it has expired. */

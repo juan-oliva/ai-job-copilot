@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { countrySchema } from './country.js';
+import { countryListSchema } from './country.js';
 
 export const OFFERS_PER_PAGE = 20;
 export const MAX_SEARCH_LENGTH = 100;
@@ -15,13 +15,7 @@ export const offersQuerySchema = z.object({
     // Postgres text can't hold null characters.
     .refine((text) => !text.includes('\0'), 'must not contain null characters')
     .default(''),
-  /** Comma-separated codes, such as `ES,DE`. Left out means every country. */
-  country: z
-    .string()
-    .transform((codes) => codes.split(','))
-    .pipe(z.array(countrySchema))
-    .transform((codes) => [...new Set(codes)].sort())
-    .default([]),
+  country: countryListSchema,
   page: z.coerce.number().int().min(1).max(10_000).default(1),
 });
 
