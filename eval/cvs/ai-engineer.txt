@@ -1,0 +1,24 @@
+Elena Invented
+AI Engineer
+Valencia, Spain. Spanish (native), English (C1). Works remotely.
+
+Summary
+AI engineer with five years of experience, the last three building products on large language models. I take features from prototype to production and measure whether their answers are right.
+
+Experience
+
+AI Engineer, Example Legal Software (2023 to today)
+Built a RAG assistant that answers questions about contracts and cites the clause behind each answer. Python, FastAPI, PostgreSQL with pgvector, and the Claude and OpenAI APIs.
+Designed an evaluation set of 400 questions that runs in CI, and raised correct answers from 71% to 89% by changing chunking, reranking and prompts.
+Built AI agents that fill in due diligence forms through tool calls, with a person approving each step.
+Cut the cost per question by 60% with caching and smaller models for simple steps.
+
+Machine Learning Engineer, Example Retail Analytics (2021 to 2023)
+Trained and served product classification models with PyTorch and Hugging Face for 3 million items.
+Built data pipelines in Python and SQL, and deployed services with Docker on AWS.
+
+Skills
+Python, TypeScript, SQL, LLMs, RAG, embeddings, vector databases, AI agents, prompt engineering, fine-tuning, LangChain, PyTorch, FastAPI, PostgreSQL, Docker, AWS, CI/CD
+
+Education
+BSc in Computer Science, 2021

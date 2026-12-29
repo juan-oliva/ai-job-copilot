@@ -78,10 +78,10 @@ flowchart LR
 ### Repository
 
 - `apps/web`: React, Vite, React Query, TypeScript.
-- `apps/api`: NestJS API plus the command-line jobs (import, purge, sample refresh).
+- `apps/api`: NestJS API plus the command-line jobs (import, purge, match evaluation, sample refresh).
 - `apps/mcp`: MCP server using the TypeScript SDK.
 - `packages/shared`: Zod schemas and types shared by all three apps.
-- `eval/`: invented CVs, labels and evaluation scripts.
+- `eval/`: invented CVs, labels, saved embeddings and the labelling page.
 - `private/`: your CV, its labels and local notes. Ignored by git.
 
 ### Hosting

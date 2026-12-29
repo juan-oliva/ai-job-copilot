@@ -2,7 +2,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { z } from 'zod';
 import { EMBEDDING_DIMENSIONS } from '../db/schema.js';
 
-const MODEL = 'voyage-4';
+export const EMBEDDING_MODEL = 'voyage-4';
 
 const answerSchema = z.object({
   data: z.array(
@@ -76,7 +76,7 @@ export class VoyageClient implements Embedder {
         method: 'POST',
         headers: { Authorization: `Bearer ${VOYAGE_API_KEY}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model: MODEL,
+          model: EMBEDDING_MODEL,
           input: texts,
           input_type: inputType,
           output_dimension: EMBEDDING_DIMENSIONS,

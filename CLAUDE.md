@@ -35,7 +35,7 @@ Each phase gets its own branch, named like `phase-2-ci`. Never commit, push or m
 Node 22. Copy `.env.example` to `.env`, and run `docker compose up -d --wait` before anything that needs Postgres or Redis.
 
 - `npm run dev`: web on 5173, API on 3000.
-- `npm run verify`: lint, type checks and all tests, in parallel. CI runs the same command.
+- `npm run verify`: lint, type checks, all tests and the match evaluation, in parallel. CI runs the same command.
 - `npm run lint`, `npm run format`, `npm run typecheck`
 - `npm run test:unit -- env`: Jest files matching a name. Add `-t "<test name>"` for a single test.
 - `npm run test:api -- errors`: the same, for API tests.
@@ -47,6 +47,10 @@ Node 22. Copy `.env.example` to `.env`, and run `docker compose up -d --wait` be
 - `npm run embed:backfill`: embeds the open offers that have no embedding, with live Voyage calls. The import does the same at its end.
 - `npm run purge`: deletes expired CVs from `DATABASE_URL`.
 - `npm run stats:offers`: counts open offers by country and role. `--min=<n>` and `--min-es=<n>` make it fail below those counts, and `--max-missing-embeddings=<n>` when more open offers than that have no embedding.
+- `npm run eval`: compares the app's ranking with keyword search. `EVAL_SET=public` leaves out the private CV, and `--ranker=reversed` must fail.
+- `npm run eval:check`: counts the labels, and fails when any are missing.
+- `npm run eval:label`: the labelling page, on port 3200. It reads offer text from `DATABASE_URL`.
+- `npm run eval:pools`: embeds the evaluation CVs and their offers again, with live Voyage calls. A CV that has a pool keeps the same 20 offers, so its labels stay valid.
 
 `lint`, `typecheck` and `test:unit` read the compiled `packages/shared/dist`. After changing the shared package, run `npm run build:shared` first; `verify`, `test:api` and `test:e2e` already do.
 
@@ -63,6 +67,7 @@ npm workspaces: `packages/shared` holds the Zod schemas that define what the API
 - **Offers:** `/api/offers` caches each list in Redis for 10 minutes. In the web app, a missing `country` in the page address means Spain and `all` means every country; in the API, a missing `country` means every country.
 - **CVs:** a CV belongs to the hash of a session cookie, which the first upload sets. CV text must never reach the logs, so `ErrorFilter` leaves the values out of failed queries and `extract-text.ts` logs only the name of a parser's error. For an error code that the status alone doesn't determine, throw `CodedException`. Code that depends on the time uses `Clock`, so tests can move it.
 - **Matching:** `VoyageClient` embeds CVs as `query` and offers as `document`. A CV is saved before it is embedded, so when Voyage fails `/api/matches` tries again and returns 502 `EMBEDDINGS_FAILED`. An import whose embeddings fail keeps its offers and is marked `failed`. Ranking is an exact search, without a vector index. Tests never reach Voyage: API tests use `FakeEmbedder`, browser tests a fake server that `e2e/seed.ts` starts on port 3101.
+- **Match evaluation:** the code is in `apps/api/src/eval` and the data in `eval/`, with the same files for the user's own CV in `private/`. It runs `rankOffers`, the app's own query, on saved embeddings in the `app_eval` database, which is reset on every run. `eval` stops when the CVs, `offerText` or the embedding model have changed since the data was saved: run `eval:pools`. Offer text must never be saved in `eval/`, because of Himalayas' terms.
 - **Daily import:** `.github/workflows/ingest.yml` writes to the production database, using the `DATABASE_URL` and `VOYAGE_API_KEY` secrets of the GitHub repository. `purge.yml` uses the first one too, every hour.
 - **Same origin:** the browser only calls `/api`, proxied by Vite locally and by Vercel in production, so there is no CORS setup.
 - **Hosting:** `render.yaml` and the root `Dockerfile` define the API and Redis, `apps/web/vercel.json` the site and its proxy. The container runs migrations before it starts the API. Render's free API sleeps after 15 idle minutes, so nothing in the web app may poll it forever.

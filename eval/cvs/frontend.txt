@@ -1,0 +1,24 @@
+Nuria Invented
+Frontend Developer
+Bilbao, Spain. Spanish (native), English (C1). Works remotely.
+
+Summary
+Frontend developer with four years of experience in React and TypeScript. I care about interfaces that are fast, accessible and easy to maintain, and I work closely with designers.
+
+Experience
+
+Frontend Developer, Example Health Portal (2023 to today)
+Build the patient portal in React, TypeScript and Next.js, used by 200,000 people a month.
+Created a library of 45 shared components in Storybook, designed with the team in Figma and used by three products.
+Brought the portal to WCAG 2.2 AA after an accessibility audit with keyboard and screen reader users.
+Cut the time to show the main content from 4.1 to 1.8 seconds by splitting code and optimising images.
+
+Junior Frontend Developer, Example Online Shop (2022 to 2023)
+Built product and checkout pages with Vue, JavaScript, HTML and Sass.
+Wrote unit tests with Jest and browser tests with Cypress.
+
+Skills
+TypeScript, JavaScript, React, Next.js, Vue, Redux, HTML, CSS, Sass, Tailwind, Storybook, Figma, web accessibility, Vite, Jest, Vitest, Cypress, Git
+
+Education
+BSc in Multimedia Engineering, 2022

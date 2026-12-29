@@ -1,0 +1,25 @@
+Andrés Invented
+Backend Developer
+Zaragoza, Spain. Spanish (native), English (B2). Works remotely.
+
+Summary
+Backend developer with seven years of experience designing APIs and distributed services in Node.js and TypeScript. Used to systems where data must be correct and downtime is expensive.
+
+Experience
+
+Senior Backend Developer, Example Payments (2021 to today)
+Design and run the services that process 2 million payments a month. Node.js, TypeScript, NestJS, PostgreSQL and Kafka.
+Split a monolith into eight microservices, moving traffic gradually and without lost transactions.
+Introduced idempotent operations and reconciliation jobs, which removed duplicate charges.
+Set up metrics, traces and alerts, and take part in the on-call rota.
+
+Backend Developer, Example Logistics (2019 to 2021)
+Built REST and gRPC APIs in Node.js and Go for tracking 50,000 deliveries a day.
+Tuned PostgreSQL queries and added Redis for data that is read often.
+Deployed with Docker, Kubernetes and Terraform on AWS.
+
+Skills
+Node.js, TypeScript, NestJS, Go, SQL, PostgreSQL, Redis, Kafka, RabbitMQ, REST, gRPC, microservices, Docker, Kubernetes, Terraform, AWS, CI/CD, Jest, Linux, Git
+
+Education
+BSc in Computer Engineering, 2019
