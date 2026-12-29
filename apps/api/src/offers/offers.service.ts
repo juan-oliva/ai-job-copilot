@@ -1,14 +1,14 @@
 import { OFFERS_PER_PAGE, type Offer, type OfferList, type OffersQuery } from '@copilot/shared';
 import { GoneException, Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { and, arrayOverlaps, desc, eq, or, sql } from 'drizzle-orm';
+import { and, desc, eq, sql } from 'drizzle-orm';
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 import { offers } from '../db/schema.js';
 import { OffersCache } from './offers.cache.js';
-import { isOpen } from './open-offers.js';
+import { isOpen, isOpenTo } from './open-offers.js';
 import { searchPatterns } from './search-words.js';
 
-const summary = {
+export const offerSummary = {
   id: offers.id,
   title: offers.title,
   company: offers.company,
@@ -43,14 +43,12 @@ export class OffersService {
 
     const where = and(
       isOpen(),
-      country.length > 0
-        ? or(arrayOverlaps(offers.countries, country), eq(offers.countries, []))
-        : undefined,
+      isOpenTo(country),
       ...patterns.map((pattern) => sql`${searchedText} ~* ${pattern}`),
     );
     const [rows, total] = await Promise.all([
       this.db
-        .select(summary)
+        .select(offerSummary)
         .from(offers)
         .where(where)
         // The ID keeps the order fixed between pages when dates are equal.
@@ -67,7 +65,7 @@ export class OffersService {
   async get(id: number): Promise<Offer> {
     const [row] = await this.db
       .select({
-        ...summary,
+        ...offerSummary,
         description: offers.description,
         open: sql<boolean>`${isOpen()}`,
       })
@@ -80,6 +78,6 @@ export class OffersService {
   }
 }
 
-function withIsoDate<T extends { publishedAt: Date }>(row: T) {
+export function withIsoDate<T extends { publishedAt: Date }>(row: T) {
   return { ...row, publishedAt: row.publishedAt.toISOString() };
 }

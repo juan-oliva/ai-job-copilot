@@ -1,4 +1,5 @@
 import { parseArgs } from 'node:util';
+import { and, isNull } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 import { offers } from '../db/schema.js';
@@ -9,16 +10,24 @@ import { ROLES, roleOf } from './role-filter.js';
 
 async function run() {
   const { values } = parseArgs({
-    options: { min: { type: 'string' }, 'min-es': { type: 'string' } },
+    options: {
+      min: { type: 'string' },
+      'min-es': { type: 'string' },
+      'max-missing-embeddings': { type: 'string' },
+    },
   });
-  const minimum = parseMinimum('min', values.min);
-  const minimumSpain = parseMinimum('min-es', values['min-es']);
+  const minimum = parseCount('min', values.min) ?? 0;
+  const minimumSpain = parseCount('min-es', values['min-es']) ?? 0;
+
+  const maximumMissing = parseCount('max-missing-embeddings', values['max-missing-embeddings']);
 
   const pool = new pg.Pool({ connectionString: parseDatabaseEnv(process.env).DATABASE_URL });
-  const open = await drizzle(pool)
+  const db = drizzle(pool);
+  const open = await db
     .select({ title: offers.title, skills: offers.skills, countries: offers.countries })
     .from(offers)
     .where(isOpen());
+  const missing = await db.$count(offers, and(isOpen(), isNull(offers.embedding)));
   await pool.end();
 
   const openTo = (test: (code: string) => boolean) =>
@@ -40,11 +49,17 @@ async function run() {
     ),
   );
 
+  console.log(`Open offers without an embedding: ${missing}`);
+
   if (open.length < minimum) throw new Error(`Expected at least ${minimum} open offers`);
   if (spain < minimumSpain) throw new Error(`Expected at least ${minimumSpain} open to Spain`);
+  if (maximumMissing !== undefined && missing > maximumMissing) {
+    throw new Error(`Expected at most ${maximumMissing} open offers without an embedding`);
+  }
 }
 
-function parseMinimum(name: string, value = '0'): number {
+function parseCount(name: string, value?: string): number | undefined {
+  if (value === undefined) return undefined;
   if (!/^\d+$/.test(value)) throw new Error(`--${name} must be a whole number`);
   return Number(value);
 }

@@ -25,3 +25,11 @@ export const COUNTRIES = [...EU_COUNTRIES, 'US'] as const;
 
 export const countrySchema = z.enum(COUNTRIES);
 export type Country = z.infer<typeof countrySchema>;
+
+/** Comma-separated codes, such as `ES,DE`. Left out means every country. */
+export const countryListSchema = z
+  .string()
+  .transform((codes) => codes.split(','))
+  .pipe(z.array(countrySchema))
+  .transform((codes) => [...new Set(codes)].sort())
+  .default([]);

@@ -22,7 +22,7 @@ export function readFilters(params: URLSearchParams): OfferFilters {
   };
 }
 
-function readCountries(value: string | null): Country[] {
+export function readCountries(value: string | null): Country[] {
   if (value === ALL) return [];
   const codes = (value ?? '')
     .split(',')

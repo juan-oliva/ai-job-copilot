@@ -18,6 +18,7 @@ export function Layout() {
           <Link to="/" className="brand">
             AI Job Copilot
           </Link>
+          <NavLink to="/matches">Matches</NavLink>
           <NavLink to="/offers">Offers</NavLink>
           <NavLink to="/cv">Your CV</NavLink>
         </nav>

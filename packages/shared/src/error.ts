@@ -12,6 +12,7 @@ export const errorCodeSchema = z.enum([
   'CV_ENCRYPTED',
   'RATE_LIMITED',
   'INTERNAL_ERROR',
+  'EMBEDDINGS_FAILED',
 ]);
 
 /** The body of every error response. `requestId` finds the matching line in the logs. */

@@ -1,10 +1,11 @@
 import type { Cv } from '@copilot/shared';
-import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { and, eq, gt, sql } from 'drizzle-orm';
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 import { Clock } from '../clock.js';
 import { cvs } from '../db/schema.js';
+import { EmbeddingError, VoyageClient } from '../embeddings/voyage-client.js';
 import { CodedException } from '../errors/coded.exception.js';
 import { extractSkills } from '../ingest/skills.js';
 import { extractText } from './extract-text.js';
@@ -15,10 +16,12 @@ const summary = { id: cvs.id, skills: cvs.skills, expiresAt: cvs.expiresAt };
 @Injectable()
 export class CvsService {
   private readonly db: NodePgDatabase;
+  private readonly logger = new Logger('Embeddings');
 
   constructor(
     @Inject(pg.Pool) pool: pg.Pool,
     @Inject(Clock) private readonly clock: Clock,
+    @Inject(VoyageClient) private readonly voyage: VoyageClient,
   ) {
     this.db = drizzle(pool);
   }
@@ -39,7 +42,10 @@ export class CvsService {
         .values({ sessionHash: session, text, skills, expiresAt })
         .returning(summary);
     });
-    return toCv(saved);
+    const cv = toCv(saved);
+    // The CV is kept if this fails, and asking for matches tries again.
+    await this.embed(cv.id, text);
+    return cv;
   }
 
   async current(session: string | null): Promise<Cv> {
@@ -52,6 +58,37 @@ export class CvsService {
     if (!session) throw notFound();
     const { rowCount } = await this.db.delete(cvs).where(this.isCurrent(session));
     if (rowCount === 0) throw notFound();
+  }
+
+  async forMatching(session: string | null): Promise<{ skills: string[]; embedding: number[] }> {
+    if (!session) throw notFound();
+    const [cv] = await this.db
+      .select({ id: cvs.id, text: cvs.text, skills: cvs.skills, embedding: cvs.embedding })
+      .from(cvs)
+      .where(this.isCurrent(session));
+    if (!cv) throw notFound();
+    const embedding = cv.embedding ?? (await this.embed(cv.id, cv.text));
+    if (!embedding) {
+      throw new CodedException(
+        HttpStatus.BAD_GATEWAY,
+        'EMBEDDINGS_FAILED',
+        'Your CV couldn’t be matched right now. It is saved, so you can try again without uploading it.',
+      );
+    }
+    return { skills: cv.skills, embedding };
+  }
+
+  /** Null when Voyage fails. */
+  private async embed(id: number, text: string): Promise<number[] | null> {
+    try {
+      const [embedding] = await this.voyage.embed([text], 'query');
+      await this.db.update(cvs).set({ embedding }).where(eq(cvs.id, id));
+      return embedding!;
+    } catch (error) {
+      if (!(error instanceof EmbeddingError)) throw error;
+      this.logger.warn(`CV not embedded: ${error.message}`);
+      return null;
+    }
   }
 
   /** Checks the time too, because the purge runs only once an hour. */

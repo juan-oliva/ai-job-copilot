@@ -3,7 +3,12 @@ import { z } from 'zod';
 const databaseEnvSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, error: 'must be a postgresql:// URL' }),
 });
-const envSchema = databaseEnvSchema.extend({
+const ingestEnvSchema = databaseEnvSchema.extend({
+  VOYAGE_API_KEY: z.string().min(1, 'must not be empty'),
+  /** Tests point this at a fake server. */
+  VOYAGE_URL: z.url({ protocol: /^https?$/ }).default('https://api.voyageai.com/v1'),
+});
+const envSchema = ingestEnvSchema.extend({
   REDIS_URL: z.url({ protocol: /^rediss?$/, error: 'must be a redis:// URL' }),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   RENDER_GIT_COMMIT: z.string().optional(),
@@ -18,6 +23,10 @@ export function parseEnv(source: Source): Env {
 }
 
 /** For command-line jobs, which run where there is no Redis. */
+export function parseIngestEnv(source: Source) {
+  return parse(ingestEnvSchema, source);
+}
+
 export function parseDatabaseEnv(source: Source) {
   return parse(databaseEnvSchema, source);
 }

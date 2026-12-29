@@ -1,8 +1,8 @@
-import { COUNTRIES, MAX_SEARCH_LENGTH, OFFERS_PER_PAGE, type Country } from '@copilot/shared';
+import { MAX_SEARCH_LENGTH, OFFERS_PER_PAGE } from '@copilot/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Link, useLocation, useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { fetchOffers } from './api';
-import { countryName, countryNames, formatDate, formatSalary, shortLocation } from './format';
+import { CountryPicker } from './CountryPicker';
 import { useServerContext } from './Layout';
 import { LoadError } from './LoadError';
 import {
@@ -12,16 +12,14 @@ import {
   toPageParams,
   type OfferFilters,
 } from './offer-filters';
-import { OfferLinks } from './OfferLinks';
+import { OfferCard } from './OfferCard';
 import { useTitle } from './use-title';
 
 const SHOWN_SKILLS = 8;
-const countryOptions = [...COUNTRIES].sort((a, b) => countryName(a).localeCompare(countryName(b)));
 
 export function OffersPage() {
   useTitle('Offers');
   const server = useServerContext();
-  const { search } = useLocation();
   const [params, setParams] = useSearchParams();
   const filters = readFilters(params);
   const apiSearch = toApiParams(filters).toString();
@@ -67,30 +65,16 @@ export function OffersPage() {
 
           <ul className="offers">
             {data.offers.map((offer) => {
-              const salary = formatSalary(offer);
               const hidden = offer.skills.length - SHOWN_SKILLS;
               return (
-                <li key={offer.id}>
-                  <h2>
-                    <Link to={`/offers/${offer.id}`} state={{ search }}>
-                      {offer.title}
-                    </Link>
-                  </h2>
-                  <p>
-                    {offer.company} · {shortLocation(offer.countries, filters.countries)}
-                    {salary && ` · ${salary}`}
-                  </p>
+                <OfferCard key={offer.id} offer={offer} countries={filters.countries}>
                   {offer.skills.length > 0 && (
                     <p className="muted">
                       {offer.skills.slice(0, SHOWN_SKILLS).join(', ')}
                       {hidden > 0 && ` and ${hidden} more`}
                     </p>
                   )}
-                  <p className="muted">
-                    Posted <time dateTime={offer.publishedAt}>{formatDate(offer.publishedAt)}</time>
-                  </p>
-                  <OfferLinks offer={offer} />
-                </li>
+                </OfferCard>
               );
             })}
           </ul>
@@ -118,14 +102,6 @@ interface FiltersProps {
 }
 
 function Filters({ filters: { q, countries }, onChange }: FiltersProps) {
-  function toggle(country: Country) {
-    onChange({
-      countries: countries.includes(country)
-        ? countries.filter((code) => code !== country)
-        : [...countries, country],
-    });
-  }
-
   return (
     <search>
       <form
@@ -147,24 +123,7 @@ function Filters({ filters: { q, countries }, onChange }: FiltersProps) {
         />
         <button type="submit">Search</button>
       </form>
-      <details>
-        <summary>
-          Where you can work: {countryNames(countries).join(', ') || 'all countries'}
-        </summary>
-        <fieldset>
-          <legend>Tick none to see all countries.</legend>
-          {countryOptions.map((code) => (
-            <label key={code}>
-              <input
-                type="checkbox"
-                checked={countries.includes(code)}
-                onChange={() => toggle(code)}
-              />
-              {countryName(code)}
-            </label>
-          ))}
-        </fieldset>
-      </details>
+      <CountryPicker countries={countries} onChange={(next) => onChange({ countries: next })} />
     </search>
   );
 }

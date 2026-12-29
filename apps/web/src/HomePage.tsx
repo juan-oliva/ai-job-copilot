@@ -16,7 +16,7 @@ export function HomePage() {
         <Link to="/offers">Browse offers</Link>
       </p>
 
-      <h2>How it will work</h2>
+      <h2>How it works</h2>
       <ol>
         <li>
           <strong>Upload your CV.</strong> No account needed, and it is deleted after 24 hours.
@@ -33,8 +33,8 @@ export function HomePage() {
       </ol>
 
       <p>
-        This is a work in progress: you can browse offers and upload a CV now, and the other steps
-        are being built one at a time. <a href={REPO_URL}>Follow it on GitHub</a>.
+        This is a work in progress: you can browse offers and get your best matches now. The last
+        two steps are still being built. <a href={REPO_URL}>Follow it on GitHub</a>.
       </p>
     </>
   );

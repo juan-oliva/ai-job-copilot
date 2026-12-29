@@ -26,3 +26,4 @@ jobs:
       - run: npm run ingest -- --source=himalayas
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          VOYAGE_API_KEY: ${{ secrets.VOYAGE_API_KEY }}

@@ -34,10 +34,14 @@ export class ErrorFilter implements ExceptionFilter {
     if (error instanceof CodedException && error.retryAfterSeconds !== undefined) {
       response.setHeader('Retry-After', error.retryAfterSeconds);
     }
+    const isCoded = error instanceof CodedException;
     const body: ErrorBody = {
-      code: error instanceof CodedException ? error.code : codeOf(status),
+      code: isCoded ? error.code : codeOf(status),
       // Unexpected errors may contain internals, so their message only goes to the log.
-      message: isServerError ? 'Something went wrong. Please try again.' : (error as Error).message,
+      message:
+        isServerError && !isCoded
+          ? 'Something went wrong. Please try again.'
+          : (error as Error).message,
       requestId,
     };
     response.status(status).json(body);

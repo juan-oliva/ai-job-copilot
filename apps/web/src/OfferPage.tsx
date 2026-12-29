@@ -12,7 +12,7 @@ export function OfferPage() {
   const { id = '' } = useParams();
   const server = useServerContext();
   const location = useLocation();
-  const from = location.state as { search?: string } | null;
+  const { from = '/offers' } = (location.state ?? {}) as { from?: string };
 
   const { data, error } = useQuery({
     queryKey: ['offer', id],
@@ -24,7 +24,7 @@ export function OfferPage() {
   return (
     <>
       <p>
-        <Link to={`/offers${from?.search ?? ''}`}>← All offers</Link>
+        <Link to={from}>← {from.startsWith('/matches') ? 'Your matches' : 'All offers'}</Link>
       </p>
       {data && <OfferDetails offer={data} />}
       {!data && !error && server.state !== 'failed' && <p>Loading the offer…</p>}

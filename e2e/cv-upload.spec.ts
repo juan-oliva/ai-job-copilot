@@ -11,7 +11,8 @@ test('names who processes the CV, shows its skills, then deletes it', async ({ p
 
   await page.getByLabel(/PDF or DOCX/).setInputFiles(`${FIXTURES}cv.pdf`);
   await page.getByRole('button', { name: 'Upload CV' }).click();
-  await expect(page.getByText('Your CV was read.')).toBeVisible();
+  await expect(page).toHaveURL('/matches');
+  await page.getByRole('link', { name: 'Your CV', exact: true }).click();
   await expect(page.getByRole('listitem').filter({ hasText: 'TypeScript' })).toBeVisible();
 
   await page.reload();

@@ -35,3 +35,10 @@ export async function seedOffers(word: string, list: Record<string, Partial<NewO
   await pool.end();
   return Object.fromEntries(rows.map(({ name, id }) => [name, id]));
 }
+
+/** For tests that need to know every offer in the database. */
+export async function clearOffers() {
+  const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+  await drizzle(pool).delete(offers);
+  await pool.end();
+}

@@ -9,6 +9,8 @@ services:
     envVars:
       - key: DATABASE_URL
         sync: false
+      - key: VOYAGE_API_KEY
+        sync: false
       - key: REDIS_URL
         fromService:
           type: keyvalue

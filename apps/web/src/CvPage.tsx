@@ -1,6 +1,7 @@
 import { MAX_CV_BYTES, MAX_CV_PAGES, type Cv } from '@copilot/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Link, useNavigate } from 'react-router';
 import { ApiError, deleteCv, fetchCv, uploadCv } from './api';
 import { formatTime } from './format';
 import { useServerContext } from './Layout';
@@ -14,6 +15,7 @@ export function CvPage() {
   useTitle('Your CV');
   const server = useServerContext();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [status, setStatus] = useState('');
   const { data: cv, isError } = useQuery({
     queryKey: CV_KEY,
@@ -21,16 +23,19 @@ export function CvPage() {
     enabled: server.state === 'ready',
   });
 
-  async function finish(saved: Cv | null, message: string) {
+  async function finish(saved: Cv | null) {
     // A slower request for the old CV must not overwrite the new state.
     await queryClient.cancelQueries({ queryKey: CV_KEY });
     queryClient.setQueryData(CV_KEY, saved);
-    setStatus(message);
+    queryClient.removeQueries({ queryKey: ['matches'] });
   }
   const upload = useMutation({
     mutationFn: uploadCv,
     onMutate: () => setStatus(''),
-    onSuccess: (saved) => finish(saved, 'Your CV was read.'),
+    onSuccess: async (saved) => {
+      await finish(saved);
+      await navigate('/matches');
+    },
   });
   const remove = useMutation({
     mutationFn: deleteCv,
@@ -38,7 +43,10 @@ export function CvPage() {
       setStatus('');
       upload.reset();
     },
-    onSuccess: () => finish(null, 'Your CV was deleted.'),
+    onSuccess: async () => {
+      await finish(null);
+      setStatus('Your CV was deleted.');
+    },
   });
   const busy = upload.isPending || remove.isPending;
   const error = upload.error ?? remove.error;
@@ -85,6 +93,11 @@ function CvSummary({ cv, busy, onDelete }: { cv: Cv; busy: boolean; onDelete: ()
       <p>
         Expires <time dateTime={cv.expiresAt}>{formatTime(cv.expiresAt)}</time>
       </p>
+      <p>
+        <Link to="/matches" className="button">
+          See your matches
+        </Link>
+      </p>
       <button type="button" onClick={onDelete} disabled={busy}>
         Delete my CV
       </button>
@@ -100,9 +113,10 @@ function PrivacyNotice() {
         after 24 hours and is then erased, or at once if you delete it here.
       </p>
       <p>
-        Two companies will process the text: <strong>Voyage</strong>, to match it with offers, and{' '}
-        <strong>Anthropic</strong>, to explain matches and write letters. Those features aren’t
-        ready yet, so nothing is sent to them today.
+        When you upload it, the text is sent to <strong>Voyage</strong>, a company that turns it
+        into numbers we can compare with offers. Later, <strong>Anthropic</strong> will also process
+        it, to explain matches and write letters. That isn’t ready yet, so nothing is sent to
+        Anthropic today.
       </p>
     </section>
   );

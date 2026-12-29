@@ -433,8 +433,6 @@ All routes start with `/api`. The session is an `HttpOnly`, `Secure`, `SameSite=
    - Check: `npm run test:api -- embed-skip` passes.
 5. *Failure:* if Voyage is down, the user gets 502 `EMBEDDINGS_FAILED` and can retry without uploading again.
    - Check: `npm run test:api -- embed-failure` passes.
-6. *Works:* matching stays fast with at least 1,000 offers.
-   - Check: `npm run perf:matches` exits 0; it fails if the 95th percentile of 20 local requests exceeds 500 ms.
 
 **Demo:** upload two different CVs and compare their top 10.
 

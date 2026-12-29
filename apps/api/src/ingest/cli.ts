@@ -1,7 +1,8 @@
 import { parseArgs } from 'node:util';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
-import { parseDatabaseEnv } from '../env.js';
+import { VoyageClient } from '../embeddings/voyage-client.js';
+import { parseIngestEnv } from '../env.js';
 import { HimalayasAdapter } from './himalayas-adapter.js';
 import { ingest } from './ingest.js';
 import type { JobSource } from './job-source.js';
@@ -13,11 +14,16 @@ async function run() {
   const createSource = sources[values.source ?? ''];
   if (!createSource) throw new Error(`Name a source: --source=${Object.keys(sources).join('|')}`);
 
-  const pool = new pg.Pool({ connectionString: parseDatabaseEnv(process.env).DATABASE_URL });
+  const env = parseIngestEnv(process.env);
+  const pool = new pg.Pool({ connectionString: env.DATABASE_URL });
   // Without a listener, losing an idle connection would crash the process.
   pool.on('error', (error) => console.warn(`Postgres connection lost: ${error.message}`));
   try {
-    const { status, error, ...counts } = await ingest(drizzle(pool), createSource());
+    const { status, error, ...counts } = await ingest(
+      drizzle(pool),
+      createSource(),
+      VoyageClient.forJobs(env),
+    );
     const { fetched, added, updated, closed } = counts;
     console.log(
       `Import ${status}: ${fetched} fetched, ${added} added, ${updated} updated, ${closed} closed`,

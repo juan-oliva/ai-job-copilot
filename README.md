@@ -16,6 +16,7 @@ The first visit after 15 idle minutes takes about a minute, because the free ser
 - **Shared:** Zod schemas that both the API and the web app use.
 - **Offers:** remote jobs from [Himalayas](https://himalayas.app), imported every day by GitHub Actions.
 - **CVs:** the text is taken from a PDF or DOCX in memory, and the file is never stored. The CV belongs to an anonymous session cookie and expires after 24 hours; an hourly GitHub Actions job then erases it.
+- **Matching:** Voyage turns the CV and each offer into vectors, and Postgres ranks the offers by cosine similarity.
 - **Tests:** Jest, supertest and Playwright. Render deploys a commit only after they pass on GitHub Actions.
 
 ## Run it locally
@@ -24,7 +25,7 @@ You need Node 22 and Docker.
 
 ```sh
 npm ci
-cp .env.example .env
+cp .env.example .env # then add your Voyage API key
 docker compose up -d --wait
 npm run db:migrate
 npm run ingest -- --source=himalayas # real offers, takes about 5 minutes
