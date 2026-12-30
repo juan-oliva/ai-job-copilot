@@ -27,7 +27,7 @@ I labelled 100 offers as a good match or not, 20 for each of five CVs, without s
 
 | CVs                                     | This app | Postgres full-text search |
 | --------------------------------------- | -------- | ------------------------- |
-| Four invented and my own                | **0.84** | 0.52                      |
+| Four invented and my own                | **0.88** | 0.52                      |
 | The four invented ones, which CI checks | **0.90** | 0.55                      |
 
 It is a small test with one person's labels, so it is good evidence rather than proof. The invented CVs, labels and embeddings are in [eval/](eval).
