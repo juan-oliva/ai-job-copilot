@@ -13,6 +13,8 @@ export const errorCodeSchema = z.enum([
   'RATE_LIMITED',
   'INTERNAL_ERROR',
   'EMBEDDINGS_FAILED',
+  'LLM_FAILED',
+  'LLM_BUDGET_REACHED',
 ]);
 
 /** The body of every error response. `requestId` finds the matching line in the logs. */

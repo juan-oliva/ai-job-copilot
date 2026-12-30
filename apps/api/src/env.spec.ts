@@ -4,6 +4,7 @@ const valid = {
   DATABASE_URL: 'postgresql://app:app@localhost:5432/app',
   REDIS_URL: 'redis://localhost:6379',
   VOYAGE_API_KEY: 'key',
+  ANTHROPIC_API_KEY: 'key',
 };
 
 describe('parseEnv', () => {
@@ -12,6 +13,10 @@ describe('parseEnv', () => {
       ...valid,
       PORT: 3000,
       VOYAGE_URL: 'https://api.voyageai.com/v1',
+      ANTHROPIC_BASE_URL: 'https://api.anthropic.com',
+      LLM_MODEL: 'claude-haiku-5-5',
+      LLM_DAILY_LIMIT_USD: 0.5,
+      LLM_MONTHLY_LIMIT_USD: 5,
     });
   });
 
@@ -25,7 +30,7 @@ describe('parseEnv', () => {
 
   it('names every missing variable at once', () => {
     expect(() => parseEnv({})).toThrow(
-      /DATABASE_URL: missing\n.*VOYAGE_API_KEY: missing\n.*REDIS_URL: missing/,
+      /DATABASE_URL: missing\n.*VOYAGE_API_KEY: missing\n.*ANTHROPIC_API_KEY: missing\n.*REDIS_URL: missing/,
     );
   });
 

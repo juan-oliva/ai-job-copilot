@@ -27,6 +27,9 @@ export default defineConfig({
             REDIS_URL: 'redis://localhost:6379/2',
             PORT: API_PORT,
             VOYAGE_API_KEY: 'fake',
+            ANTHROPIC_API_KEY: 'fake',
+            // Nothing listens here, so browser tests can't reach the real Claude.
+            ANTHROPIC_BASE_URL: 'http://localhost:1',
             // The fake server in seed.ts.
             VOYAGE_URL: 'http://localhost:3101',
           },

@@ -25,6 +25,8 @@
     "ingest": "npm run build:api && npm run ingest -w @copilot/api --",
     "embed:backfill": "npm run build:api && npm run embed:backfill -w @copilot/api --",
     "purge": "npm run build:api && npm run purge -w @copilot/api --",
+    "llm:ping": "npm run build:api && npm run llm:ping -w @copilot/api",
+    "usage": "npm run build:api && npm run usage -w @copilot/api --",
     "stats:offers": "npm run build:api && npm run stats:offers -w @copilot/api --",
     "eval": "npm run build:api && npm run eval:run --",
     "eval:run": "npm run eval -w @copilot/api --",

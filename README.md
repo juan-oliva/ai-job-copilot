@@ -17,6 +17,7 @@ The first visit after 15 idle minutes takes about a minute, because the free ser
 - **Offers:** remote jobs from [Himalayas](https://himalayas.app), imported every day by GitHub Actions.
 - **CVs:** the text is taken from a PDF or DOCX in memory, and the file is never stored. The CV belongs to an anonymous session cookie and expires after 24 hours; an hourly GitHub Actions job then erases it.
 - **Matching:** Voyage turns the CV and each offer into vectors, and Postgres ranks the offers by cosine similarity.
+- **Spending guard:** before each Claude call, its highest possible cost is reserved in Postgres. A call that could pass the daily or monthly limit is never made.
 - **Match evaluation:** `npm run eval` checks the ranking against offers labelled by hand, and CI runs it on every change.
 - **Tests:** Jest, supertest and Playwright. Render deploys a commit only after they pass on GitHub Actions.
 
@@ -26,7 +27,7 @@ I labelled 100 offers as a good match or not, 20 for each of five CVs, without s
 
 | CVs                                     | This app | Postgres full-text search |
 | --------------------------------------- | -------- | ------------------------- |
-| Four invented and my own                | **0.84** | 0.52                      |
+| Four invented and my own                | **0.88** | 0.52                      |
 | The four invented ones, which CI checks | **0.90** | 0.55                      |
 
 It is a small test with one person's labels, so it is good evidence rather than proof. The invented CVs, labels and embeddings are in [eval/](eval).
@@ -37,7 +38,7 @@ You need Node 22 and Docker.
 
 ```sh
 npm ci
-cp .env.example .env # then add your Voyage API key
+cp .env.example .env # then add your Voyage and Claude API keys
 docker compose up -d --wait
 npm run db:migrate
 npm run ingest -- --source=himalayas # real offers, takes about 5 minutes
