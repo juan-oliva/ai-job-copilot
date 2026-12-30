@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  bigint,
   boolean,
   check,
   integer,
@@ -66,6 +67,31 @@ export const cvs = pgTable(
     check(
       'cvs_owner_and_expiry',
       sql`${table.isSample} or (${table.sessionHash} is not null and ${table.expiresAt} is not null)`,
+    ),
+  ],
+);
+
+export const llmUsage = pgTable(
+  'llm_usage',
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    createdAt: time('created_at').notNull(),
+    purpose: text({ enum: ['explanation', 'letter', 'ping'] }).notNull(),
+    model: text().notNull(),
+    inputTokens: integer('input_tokens'),
+    outputTokens: integer('output_tokens'),
+    /** Costs are whole billionths of a dollar, so that they add up exactly. */
+    reservedCost: bigint('reserved_cost', { mode: 'number' }).notNull(),
+    /** Empty until the call ends. Until then, the reserved cost counts as spent. */
+    actualCost: bigint('actual_cost', { mode: 'number' }),
+    status: text({ enum: ['reserved', 'answered', 'rejected', 'unknown'] })
+      .notNull()
+      .default('reserved'),
+  },
+  (table) => [
+    check(
+      'llm_usage_status',
+      sql`${table.status} in ('reserved', 'answered', 'rejected', 'unknown')`,
     ),
   ],
 );

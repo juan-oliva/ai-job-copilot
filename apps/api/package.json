@@ -15,12 +15,15 @@
     "eval:label": "node --env-file-if-exists=../../.env --enable-source-maps dist/eval/label-cli.js",
     "eval:pools": "node --env-file-if-exists=../../.env --enable-source-maps dist/eval/pools-cli.js",
     "ingest": "node --env-file-if-exists=../../.env --enable-source-maps dist/ingest/cli.js",
+    "llm:ping": "node --env-file-if-exists=../../.env --enable-source-maps dist/llm/ping-cli.js",
     "purge": "node --env-file-if-exists=../../.env --enable-source-maps dist/cvs/purge-cli.js",
     "start": "node --enable-source-maps dist/main.js",
     "stats:offers": "node --env-file-if-exists=../../.env --enable-source-maps dist/ingest/stats.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "usage": "node --env-file-if-exists=../../.env --enable-source-maps dist/llm/usage-cli.js"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@copilot/shared": "*",
     "@nestjs/common": "^12",
     "@nestjs/core": "^12",
